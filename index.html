@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeCook — Two Hearts, One Kitchen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+</head>
+<body>
+<div id="toast-wrap"></div>
+<div id="app">
+
+  <!-- ================= LOADER ================= -->
+  <section id="screen-loader">
+    <div class="loader-icon">🥄</div>
+    <div class="loader-title"><span class="we">We</span>Cook</div>
+    <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+    <div class="loader-msg" id="loader-msg">Warming up the kitchen…</div>
+    <div class="loader-pct" id="loader-pct">0%</div>
+  </section>
+
+  <!-- ================= AUTH ================= -->
+  <section id="screen-auth" class="hidden">
+    <div class="logo-mark">
+      <div class="lettermark"><span class="we">We</span>Cook</div>
+      <div class="tagline">Because the best ingredient is each other</div>
+    </div>
+
+    <div class="card auth-card" id="step-welcome">
+      <div class="auth-step-label">WELCOME TO WECOOK💕</div>
+      <div class="welcome-choice">
+        <button class="mode-opt" id="btn-goto-signup">
+          <div class="ico"></div>
+          <div><div class="mtitle">Sign up — I'm new here</div><div class="msub">Create your profile and start your recipe journey. Also copy and save your code so you can login again.</div></div>
+        </button>
+        <button class="mode-opt" id="btn-goto-login">
+          <div class="ico"></div>
+          <div><div class="mtitle">Log in — I've played before</div><div class="msub">Paste your save code to pick up where you left off.</div></div>
+        </button>
+      </div>
+    </div>
+
+    <div class="card auth-card hidden" id="step-login">
+      <div class="auth-step-label">LOG IN WITH YOUR SAVE CODE</div>
+      <div class="field">
+        <label for="in-savecode">Paste your save code</label>
+        <textarea id="in-savecode" placeholder="Paste the code you copied last time…"></textarea>
+      </div>
+      <div class="note-box">No accounts or servers here — your "save code" is just your progress packed into text, like an old-school game password. Copy it any time from the map screen and paste it here later to resume. Nothing is stored automatically in this browser.</div>
+      <button class="btn primary" id="btn-do-login" style="width:100%;margin-top:14px;">Resume my game →</button>
+      <button class="link-btn" id="btn-back-welcome" style="margin-top:14px;">← Back</button>
+    </div>
+
+    <div class="card auth-card hidden" id="step-profile">
+      <div class="auth-step-label">STEP 1 · YOUR PROFILE</div>
+      <div class="field">
+        <label for="in-name">What should we call you?</label>
+        <input type="text" id="in-name" maxlength="16" placeholder="e.g. Mira">
+      </div>
+      <div class="field" style="margin-top:16px;">
+        <label>Pick your avatar</label>
+        <div class="avatar-grid" id="avatar-grid-player"></div>
+      </div>
+      <button class="btn primary" id="btn-to-mode" style="width:100%;margin-top:18px;">Continue →</button>
+    </div>
+
+    <div class="card auth-card hidden" id="step-mode">
+      <div class="auth-step-label">STEP 2 · HOW DO YOU WANT TO PLAY?</div>
+      <div class="mode-grid">
+        <button class="mode-opt" data-mode="together">
+          <div class="ico">🛋️</div>
+          <div><div class="mtitle">Same device, pass it back and forth</div><div class="msub">You're sitting together — you'll each take turns acting.</div></div>
+        </button>
+        <button class="mode-opt" data-mode="host">
+          <div class="ico">📡</div>
+          <div><div class="mtitle">Host a room for my partner</div><div class="msub">Get a real code — they join from their own device, live.</div></div>
+        </button>
+        <button class="mode-opt" data-mode="join">
+          <div class="ico">🔑</div>
+          <div><div class="mtitle">Join my partner's room</div><div class="msub">Enter the code they sent you to connect live.</div></div>
+        </button>
+        <button class="mode-opt" data-mode="solo">
+          <div class="ico">🧑‍🍳</div>
+          <div><div class="mtitle">Practice with a cooking companion</div><div class="msub">A friendly AI partner joins you solo.</div></div>
+        </button>
+      </div>
+    </div>
+
+    <div class="card auth-card hidden" id="step-together">
+      <div class="auth-step-label">STEP 3 · YOUR PARTNER (SAME DEVICE)</div>
+      <div class="field">
+        <label for="in-partner-name">Your partner's name</label>
+        <input type="text" id="in-partner-name" maxlength="16" placeholder="e.g. Theo">
+      </div>
+      <div class="field" style="margin-top:14px;">
+        <label>Their avatar</label>
+        <div class="avatar-grid" id="avatar-grid-partner"></div>
+      </div>
+      <div class="note-box">You're both playing on this one device. WeCook will tell you whose turn it is and you pass the phone or laptop back and forth as your character moves.</div>
+      <button class="btn primary" id="btn-start-together" style="width:100%;margin-top:16px;">Start cooking together →</button>
+    </div>
+
+    <div class="card auth-card hidden" id="step-host">
+      <div class="auth-step-label">STEP 3 · YOUR ROOM CODE</div>
+      <p style="font-size:13px;color:var(--plum-soft);">Send this code to your partner — they'll pick "Join my partner's room" and enter it.</p>
+      <div class="code-box" id="room-code">WECOOK-XXXXXX</div>
+      <div style="text-align:center;"><span class="net-status waiting" id="host-status"><span class="dot"></span><span>Waiting for your partner to join…</span></span></div>
+      <div class="note-box">Real connection, no server of ours in the middle — your two browsers link up directly. Both of you need this game open with an internet connection.</div>
+    </div>
+
+    <div class="card auth-card hidden" id="step-join">
+      <div class="auth-step-label">STEP 3 · ENTER THEIR CODE</div>
+      <div class="field">
+        <label for="in-join-code">Room code</label>
+        <input type="text" id="in-join-code" maxlength="20" placeholder="WECOOK-XXXXXX" style="text-transform:uppercase;">
+      </div>
+      <button class="btn primary" id="btn-do-join" style="width:100%;margin-top:14px;">Join room →</button>
+      <div style="text-align:center;margin-top:12px;"><span class="net-status hidden" id="join-status"><span class="dot"></span><span>Connecting…</span></span></div>
+    </div>
+
+    <div class="card auth-card hidden" id="step-solo">
+      <div class="auth-step-label">STEP 3 · MEET YOUR COMPANION</div>
+      <div id="solo-companion-preview" style="text-align:center;padding:10px 0;"></div>
+      <button class="btn primary" id="btn-start-solo" style="width:100%;margin-top:10px;">Start cooking →</button>
+    </div>
+  </section>
+
+  <!-- ================= LEVEL MAP ================= -->
+  <section id="screen-map" class="hidden">
+    <div class="topbar">
+      <div class="hero-avatar"><div class="name-tag" id="hdr-p1-name"></div><div class="avatar-badge" id="hdr-p1-av"></div></div>
+      <div class="heartline">
+        <svg viewBox="0 0 300 34" preserveAspectRatio="none">
+          <path class="base-path" d="M4,17 C90,4 210,30 296,17"/>
+          <path class="fill-path" id="heartline-fill" d="M4,17 C90,4 210,30 296,17"/>
+        </svg>
+        <div class="heart-pop" id="heart-pop">💗</div>
+      </div>
+      <div class="hero-avatar"><div class="name-tag" id="hdr-p2-name"></div><div class="avatar-badge" id="hdr-p2-av"></div></div>
+    </div>
+    <div class="stat-strip" style="justify-content:center;margin-bottom:14px;">
+      <div class="pill">🪙 <span id="coin-count">0</span></div>
+      <div class="pill">💞 <span id="connection-pct">0</span>%</div>
+      <button class="btn ghost" id="btn-savecode" style="padding:6px 16px;">💾 Save code</button>
+      <button class="btn ghost" id="btn-settings" style="padding:6px 16px;">⚙️ Settings</button>
+    </div>
+
+    <div class="map-title">
+      <h1>Our Recipe Journey</h1>
+      <p>An endless trail of dishes — complete each one together to grow your connection.</p>
+    </div>
+
+    <div class="map-wrap" id="map-wrap"></div>
+    <button class="btn ghost reveal-more" id="btn-reveal-more">🔭 Reveal more of our journey</button>
+
+    <div class="sticky-note hidden" id="sticky-note-display"></div>
+  </section>
+
+  <!-- ================= PLAY SCREEN ================= -->
+  <section id="screen-play" class="hidden">
+    <div class="topbar">
+      <div class="hero-avatar" id="hero-p1"><div class="name-tag" id="hdr2-p1-name"></div><div class="avatar-badge" id="hdr2-p1-av"></div></div>
+      <div class="heartline">
+        <svg viewBox="0 0 300 34" preserveAspectRatio="none">
+          <path class="base-path" d="M4,17 C90,4 210,30 296,17"/>
+          <path class="fill-path" id="heartline-fill2" d="M4,17 C90,4 210,30 296,17"/>
+        </svg>
+        <div class="heart-pop" id="heart-pop2">💗</div>
+      </div>
+      <div class="hero-avatar" id="hero-p2"><div class="name-tag" id="hdr2-p2-name"></div><div class="avatar-badge" id="hdr2-p2-av"></div></div>
+    </div>
+    <div class="stat-strip" style="justify-content:center;margin-bottom:12px;">
+      <div class="pill">🪙 <span id="coin-count2">0</span></div>
+      <span class="net-status hidden" id="play-net-status"><span class="dot"></span> <span id="play-net-text">Connected</span></span>
+      <button class="btn ghost" id="btn-back-map" style="padding:6px 16px;">← Map</button>
+    </div>
+
+    <div class="turn-bar hidden" id="turn-bar">
+      <span>🎮 Now playing: <strong id="turn-name"></strong></span>
+      <button class="btn ghost" id="btn-pass-turn" style="padding:5px 14px;font-size:12.5px;">Pass device →</button>
+    </div>
+
+    <div class="shopping-list" id="shopping-list"></div>
+
+    <div class="tab-bar">
+      <button class="tab-btn" data-tab="garden">🌱 Garden</button>
+      <button class="tab-btn" data-tab="mart">🛒 Mart</button>
+      <button class="tab-btn" data-tab="kitchen">🍳 Kitchen</button>
+    </div>
+
+    <div class="scene-panel card" id="scene-garden">
+      <div class="scene-heading"><h2>The Garden</h2><div class="sub">Plant, wait, then walk over and harvest.</div></div>
+      <div class="basket-icon" id="scene-garden-basket">🧺<span class="basket-badge">0</span></div>
+      <div class="plot-grid" id="plot-grid"></div>
+    </div>
+
+    <div class="scene-panel card hidden" id="scene-mart">
+      <div class="scene-heading"><h2>The Mart</h2><div class="sub">Walk the aisles and fill your basket.</div></div>
+      <div class="basket-icon" id="scene-mart-basket">🧺<span class="basket-badge">0</span></div>
+      <div class="mart-grid" id="mart-grid"></div>
+    </div>
+
+    <div class="scene-panel card hidden" id="scene-kitchen">
+      <div class="scene-heading"><h2>The Kitchen</h2><div class="sub" id="kitchen-sub">Add every ingredient, then cook together.</div></div>
+      <div class="basket-icon" id="scene-kitchen-pantry">🗄️</div>
+      <div class="kitchen-stage">
+        <div class="pot-wrap">
+          <div class="slot-row" id="slot-row"></div>
+          <div class="pot" id="pot-el"><div class="steam">💨</div><div class="stir-spoon" id="stir-spoon">🥄</div></div>
+        </div>
+        <div class="cookbar"><div class="fill" id="cookbar-fill"></div></div>
+        <button class="btn primary" id="btn-cook" disabled>Cook together 💞</button>
+        <div class="inv-row" id="kitchen-inv"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="disclosure">A cozy cooking game for two. "Host a room" / "Join a room" connect two real browsers directly (peer-to-peer, no game server of ours) — both people need this page open with an internet connection. Progress is kept via your save code rather than an account system, since this preview can't use browser storage.</footer>
+</div>
+
+<!-- MODALS -->
+<div class="modal-back hidden" id="modal-savecode">
+  <div class="modal-panel">
+    <button class="modal-close" data-close="modal-savecode">✕</button>
+    <h2 style="margin-top:0;">💾 Your save code</h2>
+    <p style="font-size:13px;color:var(--plum-soft);">Copy this somewhere safe (like a notes app). Paste it into "Log in" next time to resume with your progress, coins, and connection intact.</p>
+    <div class="field"><textarea id="savecode-text" readonly rows="4"></textarea></div>
+    <button class="btn primary" id="btn-copy-savecode" style="width:100%;margin-top:12px;">Copy code</button>
+  </div>
+</div>
+
+<div class="modal-back hidden" id="modal-level-intro">
+  <div class="modal-panel">
+    <button class="modal-close" data-close="modal-level-intro">✕</button>
+    <div class="eyebrow" id="li-eyebrow">LEVEL 1</div>
+    <h2 style="margin:4px 0 2px;" id="li-title">Sunday Pancakes</h2>
+    <div style="font-size:48px;text-align:center;margin:14px 0;" id="li-emoji">🥞</div>
+    <div class="needs-row" id="li-needs"></div>
+    <button class="btn primary" id="btn-enter-level" style="width:100%;">Enter the kitchen story →</button>
+  </div>
+</div>
+
+<div class="modal-back hidden" id="modal-settings">
+  <div class="modal-panel">
+    <button class="modal-close" data-close="modal-settings">✕</button>
+    <h2 style="margin-top:0;">Settings</h2>
+    <div class="field">
+      <label for="set-name">Your name</label>
+      <input type="text" id="set-name" maxlength="16">
+    </div>
+    <div class="field" style="margin-top:14px;">
+      <label>Your avatar</label>
+      <div class="avatar-grid" id="avatar-grid-settings"></div>
+    </div>
+    <button class="btn primary" id="btn-save-settings" style="width:100%;margin-top:16px;">Save</button>
+    <button class="btn ghost" id="btn-reset-game" style="width:100%;margin-top:10px;">Reset entire game</button>
+  </div>
+</div>
+
+<div class="modal-back hidden" id="modal-level-complete">
+  <div class="modal-panel" style="text-align:center;">
+    <div style="font-size:52px;">🎉</div>
+    <h2 style="margin:6px 0 0;" id="lc-title">Dish served!</h2>
+    <div class="star-row" id="lc-stars">★★★</div>
+    <p id="lc-sub" style="color:var(--plum-soft);font-size:13.5px;">You two make a great team.</p>
+    <div class="field" style="text-align:left;margin-top:10px;">
+      <label for="lc-note">Leave a sweet note for your partner (optional)</label>
+      <input type="text" id="lc-note" maxlength="80" placeholder="You always know how I like my soup 💛">
+    </div>
+    <button class="btn primary" id="btn-lc-continue" style="width:100%;margin-top:16px;">Back to our journey →</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
